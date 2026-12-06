@@ -23,4 +23,5 @@ public class CandidatosAgendamento {
     private List<Pessoa> pessoas;
     private List<Veiculo> veiculos;
     private List<Servico> servicos;
+    private List<List<Servico>> candidatosPorServico;
 }

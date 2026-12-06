@@ -35,6 +35,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import com.automotiva.estetica.rick.application.dto.request.CancelarOrdemRequest;
 import com.automotiva.estetica.rick.domain.enums.StatusOrdem;
 import com.automotiva.estetica.rick.domain.exception.CampoInvalidoException;
@@ -105,9 +107,24 @@ public class OrdemServicoApplicationService {
 
     @Transactional
     public OrdemServicoDetalheResponse criarParaGestao(OrdemServicoRequest request) {
+        List<ServicoAplicadoRequest> servicosAplicados = request.getServicosAplicados() == null
+                ? List.of()
+                : request.getServicosAplicados();
+        List<Long> servicosSelecionados = request.getServicos() == null ? List.of() : request.getServicos();
+        if (servicosAplicados.stream().anyMatch(item -> !servicosSelecionados.contains(item.getIdServico()))) {
+            throw CampoInvalidoException.builder()
+                    .mensagem("o valor aplicado deve pertencer a um serviço selecionado").detalhes("").build();
+        }
+        Map<Long, BigDecimal> valoresAplicados = servicosAplicados.stream()
+                .filter(item -> item.getValorAplicado() != null)
+                .collect(Collectors.toMap(ServicoAplicadoRequest::getIdServico,
+                        ServicoAplicadoRequest::getValorAplicado, (a, b) -> {
+                            throw CampoInvalidoException.builder()
+                                    .mensagem("não informe valores repetidos para o mesmo serviço").detalhes("").build();
+                        }));
         OrdemServico ordemServico = criarOrdemServicoUseCase.execute(request.getDataAgendamento(),
                 request.getPrecoMinimo(), request.getVeiculo(), request.getObservacoes(), request.getServicos(),
-                origemOuManual(request.getOrigem()));
+                origemOuManual(request.getOrigem()), valoresAplicados);
         return ordemServicoResponseAssembler.toDetalheGestao(ordemServico, buscarItensPorOrdem(ordemServico.getId()));
     }
 

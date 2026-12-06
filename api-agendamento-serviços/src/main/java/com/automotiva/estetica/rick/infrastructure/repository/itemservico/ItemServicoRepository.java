@@ -14,4 +14,5 @@ public interface ItemServicoRepository extends JpaRepository<ItemServicoEntity, 
     Optional<ItemServicoEntity> findByOrdemServico_IdAndServico_Id(Long ordemServicoId, Long servicoId);
 
     boolean existsByOrdemServico_IdAndServico_Id(Long ordemServicoId, Long servicoId);
+
 }

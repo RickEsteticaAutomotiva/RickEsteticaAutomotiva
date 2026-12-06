@@ -1,6 +1,7 @@
 package com.automotiva.estetica.rick.application.dto.request;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,6 +22,10 @@ public class OrdemServicoRequest {
     private LocalDateTime dataAgendamento;
 
     private List<Long> servicos;
+
+    /** Valores praticados nos itens, usados pela importação quando diferem do catálogo. */
+    @Valid
+    private List<ServicoAplicadoRequest> servicosAplicados;
 
     private BigDecimal precoMinimo;
 

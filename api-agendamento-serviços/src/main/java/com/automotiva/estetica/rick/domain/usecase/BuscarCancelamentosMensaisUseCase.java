@@ -4,6 +4,7 @@ import com.automotiva.estetica.rick.domain.entity.CancelamentoResumo;
 import com.automotiva.estetica.rick.domain.gateway.DashboardGateway;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 public class BuscarCancelamentosMensaisUseCase {
 
     private static final String TIPO_NAO_INFORMADO = "nao_informado";
+    private static final ZoneId ZONE_ID_SAO_PAULO = ZoneId.of("America/Sao_Paulo");
 
     private final DashboardGateway dashboardGateway;
 
@@ -51,8 +53,8 @@ public class BuscarCancelamentosMensaisUseCase {
     }
 
     private PeriodoMensal getPeriodoMesAtual() {
-        LocalDate inicio = LocalDate.now().withDayOfMonth(1);
-        return new PeriodoMensal(inicio.atStartOfDay(), LocalDateTime.now());
+        LocalDate inicio = LocalDate.now(ZONE_ID_SAO_PAULO).withDayOfMonth(1);
+        return new PeriodoMensal(inicio.atStartOfDay(), inicio.plusMonths(1).atStartOfDay());
     }
 
     private record PeriodoMensal(LocalDateTime inicio, LocalDateTime fim) {

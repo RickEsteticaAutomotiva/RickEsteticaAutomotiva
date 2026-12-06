@@ -3,6 +3,7 @@ package com.automotiva.estetica.rick.domain.entity;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -26,7 +27,10 @@ public class DadosAgendamentoExtraido {
     private CampoExtraido<String> telefoneCliente;
     private CampoExtraido<String> placaVeiculo;
     private CampoExtraido<String> modeloVeiculo;
+    private CampoExtraido<String> marcaVeiculo;
+    private CampoExtraido<String> anoVeiculo;
     private CampoExtraido<String> descricaoServico;
+    private List<ServicoAgendamentoExtraido> servicos;
     private CampoExtraido<LocalDate> data;
     private CampoExtraido<LocalTime> horario;
     private CampoExtraido<BigDecimal> valor;

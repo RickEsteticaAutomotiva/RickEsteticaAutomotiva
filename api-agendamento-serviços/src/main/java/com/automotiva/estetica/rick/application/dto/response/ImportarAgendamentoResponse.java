@@ -27,7 +27,10 @@ public class ImportarAgendamentoResponse {
     private CampoExtraidoResponse<String> telefoneCliente;
     private CampoExtraidoResponse<String> placaVeiculo;
     private CampoExtraidoResponse<String> modeloVeiculo;
+    private CampoExtraidoResponse<String> marcaVeiculo;
+    private CampoExtraidoResponse<String> anoVeiculo;
     private CampoExtraidoResponse<String> descricaoServico;
+    private List<ServicoImportacaoResponse> servicos;
     private CampoExtraidoResponse<LocalDate> data;
     private CampoExtraidoResponse<LocalTime> horario;
     private CampoExtraidoResponse<BigDecimal> valor;

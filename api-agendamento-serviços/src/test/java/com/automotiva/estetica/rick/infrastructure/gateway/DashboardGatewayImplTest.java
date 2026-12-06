@@ -166,10 +166,11 @@ class DashboardGatewayImplTest {
 
     @Test
     void buscarFaturamentoPorDia_deveMapearDataSqlParaLocalDate() {
-        when(repository.buscarFaturamentoPorDia(any())).thenReturn(
+        when(repository.buscarFaturamentoPorDia(any(), any())).thenReturn(
                 java.util.Collections.singletonList(new Object[]{Date.valueOf("2026-04-03"), BigDecimal.valueOf(250)}));
 
-        List<FaturamentoDiarioResumo> resultado = gateway.buscarFaturamentoPorDia(LocalDateTime.now().minusDays(5));
+        List<FaturamentoDiarioResumo> resultado = gateway.buscarFaturamentoPorDia(LocalDateTime.now().minusDays(5),
+                LocalDateTime.now());
 
         assertEquals(1, resultado.size());
         assertEquals(java.time.LocalDate.of(2026, 4, 3), resultado.getFirst().dia());

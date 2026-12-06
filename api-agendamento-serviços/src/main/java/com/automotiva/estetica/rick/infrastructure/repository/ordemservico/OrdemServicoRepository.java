@@ -83,12 +83,13 @@ public interface OrdemServicoRepository
                 SELECT CAST(i.ordemServico.dataAgendamento AS date) AS dia,
                        SUM(i.preco) AS totalDia
                 FROM ItemServicoEntity i
-                WHERE i.ordemServico.dataAgendamento >= :dataInicial
+                WHERE i.ordemServico.dataAgendamento >= :inicio
+                  AND i.ordemServico.dataAgendamento < :fim
                   AND i.ordemServico.status.id = 5
                 GROUP BY CAST(i.ordemServico.dataAgendamento AS date)
                 ORDER BY CAST(i.ordemServico.dataAgendamento AS date)
             """)
-    List<Object[]> buscarFaturamentoPorDia(@Param("dataInicial") LocalDateTime dataInicial);
+    List<Object[]> buscarFaturamentoPorDia(@Param("inicio") LocalDateTime inicio, @Param("fim") LocalDateTime fim);
 
     @Query("""
                 SELECT i.servico.id,
@@ -126,7 +127,8 @@ public interface OrdemServicoRepository
                        COUNT(o.id)
                 FROM OrdemServicoEntity o
                 LEFT JOIN o.motivoCancelamento m
-                WHERE o.dataAgendamento BETWEEN :inicio AND :fim
+                WHERE o.dataAgendamento >= :inicio
+                  AND o.dataAgendamento < :fim
                   AND o.status.id = 4
                 GROUP BY m.descricao
                 ORDER BY COUNT(o.id) DESC, m.descricao ASC

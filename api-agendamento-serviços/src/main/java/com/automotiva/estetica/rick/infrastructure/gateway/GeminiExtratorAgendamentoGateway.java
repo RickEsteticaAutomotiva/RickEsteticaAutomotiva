@@ -2,6 +2,7 @@ package com.automotiva.estetica.rick.infrastructure.gateway;
 
 import com.automotiva.estetica.rick.domain.entity.CampoExtraido;
 import com.automotiva.estetica.rick.domain.entity.DadosAgendamentoExtraido;
+import com.automotiva.estetica.rick.domain.entity.ServicoAgendamentoExtraido;
 import com.automotiva.estetica.rick.domain.exception.IntegracaoException;
 import com.automotiva.estetica.rick.domain.gateway.ExtratorAgendamentoGateway;
 import com.automotiva.estetica.rick.infrastructure.config.GeminiProperties;
@@ -14,6 +15,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -126,12 +129,43 @@ public class GeminiExtratorAgendamentoGateway implements ExtratorAgendamentoGate
                     .detalhes(textoJson).build();
         }
 
+        List<ServicoAgendamentoExtraido> servicos = lerServicos(extraido.path("servicos"));
+        CampoExtraido<String> descricaoServico = campoTexto(extraido, "descricaoServico");
+        if ((descricaoServico == null || descricaoServico.getValor() == null) && !servicos.isEmpty()) {
+            descricaoServico = servicos.get(0).getDescricao();
+        }
+        CampoExtraido<BigDecimal> valor = campoValor(extraido, "valor");
+        if ((valor == null || valor.getValor() == null) && !servicos.isEmpty()
+                && servicos.stream().allMatch(item -> item.getValor() != null && item.getValor().getValor() != null)) {
+            BigDecimal total = servicos.stream().map(item -> item.getValor().getValor())
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            valor = CampoExtraido.<BigDecimal>builder().valor(total).confianca(null).build();
+        }
         return DadosAgendamentoExtraido.builder().nomeCliente(campoTexto(extraido, "nomeCliente"))
                 .telefoneCliente(campoTexto(extraido, "telefoneCliente")).placaVeiculo(campoTexto(extraido, "placaVeiculo"))
-                .modeloVeiculo(campoTexto(extraido, "modeloVeiculo"))
-                .descricaoServico(campoTexto(extraido, "descricaoServico")).data(campoData(extraido, "data"))
-                .horario(campoHorario(extraido, "horario")).valor(campoValor(extraido, "valor"))
+                .marcaVeiculo(campoTexto(extraido, "marcaVeiculo")).modeloVeiculo(campoTexto(extraido, "modeloVeiculo"))
+                .anoVeiculo(campoTexto(extraido, "anoVeiculo")).servicos(servicos)
+                .descricaoServico(descricaoServico).data(campoData(extraido, "data"))
+                .horario(campoHorario(extraido, "horario")).valor(valor)
                 .observacoesLivres(extraido.path("observacoesLivres").asText(null)).build();
+    }
+
+    private List<ServicoAgendamentoExtraido> lerServicos(JsonNode itens) {
+        if (!itens.isArray()) return List.of();
+        List<ServicoAgendamentoExtraido> servicos = new ArrayList<>();
+        for (JsonNode item : itens) {
+            String descricao = item.path("descricao").asText(null);
+            BigDecimal valor = item.path("valor").isNumber() ? item.path("valor").decimalValue() : null;
+            if (descricao == null || descricao.isBlank()) continue;
+            servicos.add(ServicoAgendamentoExtraido.builder()
+                    .descricao(CampoExtraido.<String>builder().valor(descricao.trim())
+                            .confianca(item.path("confianca").isNumber() ? item.path("confianca").asDouble() : null).build())
+                    .valor(CampoExtraido.<BigDecimal>builder().valor(valor)
+                            .confianca(valor != null && item.path("confianca").isNumber()
+                                    ? item.path("confianca").asDouble() : null).build())
+                    .build());
+        }
+        return servicos;
     }
 
     private CampoExtraido<String> campoTexto(JsonNode raiz, String nomeCampo) {
@@ -194,17 +228,30 @@ public class GeminiExtratorAgendamentoGateway implements ExtratorAgendamentoGate
         campoSchema(props, "telefoneCliente", "STRING");
         campoSchema(props, "placaVeiculo", "STRING");
         campoSchema(props, "modeloVeiculo", "STRING");
+        campoSchema(props, "marcaVeiculo", "STRING");
+        campoSchema(props, "anoVeiculo", "STRING");
         campoSchema(props, "descricaoServico", "STRING");
         campoSchema(props, "data", "STRING");
         campoSchema(props, "horario", "STRING");
         campoSchema(props, "valor", "NUMBER");
+
+        ObjectNode listaServicos = props.putObject("servicos");
+        listaServicos.put("type", "ARRAY");
+        ObjectNode itemServico = listaServicos.putObject("items");
+        itemServico.put("type", "OBJECT");
+        ObjectNode itemProps = itemServico.putObject("properties");
+        itemProps.putObject("descricao").put("type", "STRING").put("nullable", true);
+        itemProps.putObject("valor").put("type", "NUMBER").put("nullable", true);
+        itemProps.putObject("confianca").put("type", "NUMBER").put("nullable", true);
+        itemServico.putArray("required").add("descricao").add("valor").add("confianca");
 
         ObjectNode observacoes = props.putObject("observacoesLivres");
         observacoes.put("type", "STRING");
         observacoes.put("nullable", true);
 
         schema.putArray("required").add("nomeCliente").add("telefoneCliente").add("placaVeiculo").add("modeloVeiculo")
-                .add("descricaoServico").add("data").add("horario").add("valor");
+                .add("descricaoServico").add("marcaVeiculo").add("anoVeiculo").add("servicos")
+                .add("data").add("horario").add("valor");
         return schema;
     }
 

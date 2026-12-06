@@ -1,6 +1,8 @@
 package com.automotiva.estetica.rick.application.controller;
 
 import com.automotiva.estetica.rick.application.dto.response.CancelamentoResponse;
+import com.automotiva.estetica.rick.application.dto.response.DashboardInsightsResponse;
+import com.automotiva.estetica.rick.application.dto.response.FaturamentoConcluidoResponse;
 import com.automotiva.estetica.rick.application.dto.response.FaturamentoPeriodoResponse;
 import com.automotiva.estetica.rick.application.dto.response.FaturamentoResponse;
 import com.automotiva.estetica.rick.application.dto.response.FaturamentoServicoResponse;
@@ -30,9 +32,15 @@ public class DashboardController {
     private final DashboardApplicationService dashboardUseCase;
 
     @GetMapping("/faturamento")
-    @Operation(summary = "Retorna faturamento do mês atual com variação")
+    @Operation(summary = "Retorna o valor previsto das OS agendadas no mês atual com variação")
     public ResponseEntity<FaturamentoResponse> buscarFaturamentoTotal() {
         return ResponseEntity.ok(dashboardUseCase.buscarFaturamentoTotal());
+    }
+
+    @GetMapping("/faturamento-concluido-30-dias")
+    @Operation(summary = "Retorna faturamento de OS concluídas nos últimos 30 dias comparado aos 30 dias anteriores")
+    public ResponseEntity<FaturamentoConcluidoResponse> buscarFaturamentoConcluido() {
+        return ResponseEntity.ok(dashboardUseCase.buscarFaturamentoConcluido());
     }
 
     @GetMapping("/total-ordens")
@@ -81,5 +89,11 @@ public class DashboardController {
     @Operation(summary = "Retorna o resumo da home do gerente")
     public ResponseEntity<HomeResumoResponse> buscarHomeResumo() {
         return ResponseEntity.ok(dashboardUseCase.buscarHomeResumo());
+    }
+
+    @GetMapping("/insights")
+    @Operation(summary = "Gera insights para o gerente com base nos indicadores atuais da dashboard")
+    public ResponseEntity<DashboardInsightsResponse> buscarInsights() {
+        return ResponseEntity.ok(dashboardUseCase.buscarInsights());
     }
 }
