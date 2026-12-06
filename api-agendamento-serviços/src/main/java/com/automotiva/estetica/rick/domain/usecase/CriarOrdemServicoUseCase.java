@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +36,12 @@ public class CriarOrdemServicoUseCase {
 
     public OrdemServico execute(LocalDateTime dataAgendamento, BigDecimal precoMinimo, Long veiculoId,
             String observacoes, List<Long> servicoIds, OrigemOrdemServico origem) {
+        return execute(dataAgendamento, precoMinimo, veiculoId, observacoes, servicoIds, origem, Map.of());
+    }
+
+    public OrdemServico execute(LocalDateTime dataAgendamento, BigDecimal precoMinimo, Long veiculoId,
+            String observacoes, List<Long> servicoIds, OrigemOrdemServico origem,
+            Map<Long, BigDecimal> valoresAplicados) {
         if (ordemServicoGateway.existePorVeiculoIdEDataAgendamento(veiculoId, dataAgendamento)) {
             throw RecursoJaExisteException.builder().mensagem("um agendamento já existe nessa hora e data").detalhes("")
                     .build();
@@ -56,7 +63,12 @@ public class CriarOrdemServicoUseCase {
             Servico servico = servicoGateway.buscarPorId(servicoId).orElseThrow(() -> RecursoNaoEncontradoException
                     .builder().mensagem("serviço " + servicoId + " não encontrado").detalhes("").build());
             nomesServicos.add(servico.getNome());
-            itemServicoGateway.salvar(ordemServico.criarItem(servico));
+            var itemServico = ordemServico.criarItem(servico);
+            BigDecimal valorAplicado = valoresAplicados == null ? null : valoresAplicados.get(servicoId);
+            if (valorAplicado != null) {
+                itemServico.setPreco(valorAplicado);
+            }
+            itemServicoGateway.salvar(itemServico);
         }
 
         OrdemServico ordemComDetalhes = ordemServicoGateway.buscarPorIdComDetalhes(ordemServico.getId())

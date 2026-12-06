@@ -252,7 +252,7 @@ class DashboardUseCasesTest {
     @Test
     @DisplayName("Faturamento periodo: deve mapear dia e preencher total nulo com zero")
     void buscarFaturamentoPeriodo_sucesso() {
-        when(dashboardGateway.buscarFaturamentoPorDia(any()))
+        when(dashboardGateway.buscarFaturamentoPorDia(any(), any()))
                 .thenReturn(List.of(new FaturamentoDiarioResumo(LocalDate.of(2026, 3, 1), null)));
 
         List<FaturamentoPeriodoResumo> result = buscarFaturamentoPeriodoUseCase.execute();
@@ -265,7 +265,7 @@ class DashboardUseCasesTest {
     @Test
     @DisplayName("Faturamento periodo: deve manter total quando valor vier preenchido")
     void buscarFaturamentoPeriodo_quandoValorPreenchido_deveManterValor() {
-        when(dashboardGateway.buscarFaturamentoPorDia(any()))
+        when(dashboardGateway.buscarFaturamentoPorDia(any(), any()))
                 .thenReturn(List.of(new FaturamentoDiarioResumo(LocalDate.of(2026, 3, 2), BigDecimal.valueOf(321.45))));
 
         List<FaturamentoPeriodoResumo> result = buscarFaturamentoPeriodoUseCase.execute();

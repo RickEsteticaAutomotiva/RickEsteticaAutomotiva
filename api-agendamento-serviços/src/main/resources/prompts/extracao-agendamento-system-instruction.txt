@@ -8,11 +8,17 @@ Campos a extrair:
 - nomeCliente: nome da pessoa que solicitou o serviço.
 - telefoneCliente: telefone de contato, se houver.
 - placaVeiculo: placa do veículo, no formato como aparece na imagem.
-- modeloVeiculo: modelo/marca do veículo (ex: "Corsa", "Civic").
-- descricaoServico: descrição do serviço solicitado, como escrito na imagem (não tente adivinhar o nome exato do catálogo do sistema — apenas transcreva o que está na imagem).
+- marcaVeiculo: marca do veículo, se estiver escrita ou puder ser lida claramente junto do modelo (ex: "Fiat").
+- modeloVeiculo: modelo do veículo (ex: "Uno", "Corsa", "Civic"). Não inclua ano ou placa neste campo.
+- anoVeiculo: ano do veículo, se estiver presente.
+- descricaoServico: mantenha para compatibilidade e use como resumo curto quando houver um único serviço.
+- servicos: lista de TODOS os serviços mencionados. Cada linha/lista deve virar um item separado com a descrição fiel ao papel, valor daquela linha quando houver, e confiança. Preserve abreviações exatamente como aparecem (ex: "Enceramento Téc") para a busca conseguir aproximar o catálogo. Não una serviços diferentes e não confunda o valor de um item com o total. Se não houver serviço identificável, use lista vazia.
 - data: data do agendamento, no formato YYYY-MM-DD. Se a imagem mencionar uma data relativa (ex: "amanhã", "sexta", "sexta-feira"), resolva usando a data de referência informada a seguir. Se não for possível determinar a data com segurança mesmo com a data de referência, retorne null.
 - horario: horário do agendamento, no formato HH:mm (24h). Se não identificável, retorne null.
-- valor: valor em reais mencionado para o serviço, como número (ex: 120.00). Se não houver menção de valor, retorne null.
+- valor: valor total somente se estiver explicitamente indicado como total. Em listas com preço por serviço, não repita o total aqui; informe o preço em cada item de servicos.
+- Ao interpretar texto em uma mesma linha, use a proximidade e o formato dos dados: marca/modelo/ano formam os dados do veículo; placa é uma sequência no formato de placa (ex: ABC-1234 ou ABC1D23), mesmo que venha no fim da mesma linha.
+- Não deixe de extrair campos só porque aparecem juntos. Exemplo: "Fiat Uno 1995 ACO-1289" significa marca "Fiat", modelo "Uno", ano "1995" e placa "ACO-1289".
+- Exemplo de lista: "Serviços: Vitrificação de pintura - 1300; Enceramento Téc - 400" deve produzir dois itens: descrição "Vitrificação de pintura" com valor 1300; descrição "Enceramento Téc" com valor 400. Não invente correspondências de catálogo: o gerente confirma o serviço cadastrado.
 - observacoesLivres: transcrição livre de qualquer texto adicional relevante da imagem que não se encaixe nos campos acima (opcional, pode ser uma string vazia).
 
 Responda SOMENTE com o JSON estruturado conforme o schema fornecido — sem texto explicativo antes ou depois.

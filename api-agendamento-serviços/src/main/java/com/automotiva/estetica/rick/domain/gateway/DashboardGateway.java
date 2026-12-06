@@ -25,7 +25,7 @@ public interface DashboardGateway {
 
     List<CancelamentoMotivoResumo> buscarCancelamentosPorMotivoDoPeriodo(LocalDateTime inicio, LocalDateTime fim);
 
-    List<FaturamentoDiarioResumo> buscarFaturamentoPorDia(LocalDateTime dataInicial);
+    List<FaturamentoDiarioResumo> buscarFaturamentoPorDia(LocalDateTime inicio, LocalDateTime fim);
 
     List<FaturamentoServicoResumo> buscarFaturamentoServicos(LocalDateTime inicio, LocalDateTime fim);
 

@@ -59,8 +59,8 @@ public class DashboardGatewayImpl implements DashboardGateway {
     }
 
     @Override
-    public List<FaturamentoDiarioResumo> buscarFaturamentoPorDia(LocalDateTime dataInicial) {
-        return ordemServicoRepository.buscarFaturamentoPorDia(dataInicial).stream()
+    public List<FaturamentoDiarioResumo> buscarFaturamentoPorDia(LocalDateTime inicio, LocalDateTime fim) {
+        return ordemServicoRepository.buscarFaturamentoPorDia(inicio, fim).stream()
                 .map(row -> new FaturamentoDiarioResumo(((java.sql.Date) row[0]).toLocalDate(), (BigDecimal) row[1]))
                 .toList();
     }
